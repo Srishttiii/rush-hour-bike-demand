@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+*.sqlite
+!reports/rides.sqlite
+.DS_Store

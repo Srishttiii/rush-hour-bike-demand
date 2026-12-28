@@ -1,0 +1,8 @@
+data/hour.csv -text
+reports/*.csv -text
+reports/*.sqlite binary
+reports/*.png binary
+*.html text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.sql text eol=lf
