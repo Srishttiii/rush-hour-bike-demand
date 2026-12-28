@@ -1,0 +1,43 @@
+{
+  "train_n": 10203,
+  "validation_n": 2182,
+  "test_n": 4376,
+  "validation": {
+    "direct": {
+      "mae": 54.81,
+      "rmse": 90.048,
+      "wape_pct": 20.875
+    },
+    "relative": {
+      "mae": 57.262,
+      "rmse": 97.61,
+      "wape_pct": 21.809
+    }
+  },
+  "selected": "direct",
+  "test": {
+    "weekly": {
+      "mae": 63.032,
+      "rmse": 107.772,
+      "wape_pct": 24.807
+    },
+    "typical": {
+      "mae": 49.994,
+      "rmse": 84.425,
+      "wape_pct": 19.676
+    },
+    "forecast": {
+      "mae": 47.726,
+      "rmse": 80.396,
+      "wape_pct": 18.783
+    }
+  },
+  "source": {
+    "start": "2011-01-01",
+    "end": "2012-12-31",
+    "hours": 17379,
+    "missing": 165,
+    "rentals": 3292679
+  },
+  "weekly_fallbacks": 39
+}
