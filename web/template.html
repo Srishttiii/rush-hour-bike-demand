@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rush Hour · Capital Bikeshare demand</title>
+<style>
+:root{--ink:#14243a;--muted:#526379;--blue:#245aea;--orange:#de5a26;--green:#087455;--line:#dfe5ec;--wash:#f4f7fa;--soft:#ecf2ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.wrap{width:min(1160px,92%);margin:auto}
+nav,.row,.brand,.controls,.switch,.action,.legend,.barline,.legend span,.ramp,.footer,.navbtns{display:flex;align-items:center}
+nav,.row,.controls,.barline,.footer{justify-content:space-between}
+nav{height:72px}
+.brand{font-weight:750;font-size:22px;letter-spacing:-1.1px;gap:10px}
+.brand span{font-size:14px;font-weight:500;letter-spacing:0;color:var(--muted);border-left:1px solid var(--line);padding-left:17px;margin-left:8px}
+.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+button,select{font:inherit;color:inherit;font-size:14px;font-weight:600;cursor:pointer}
+button{border:0;background:none;padding:0}
+button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #7197ff;outline-offset:3px}
+.action{gap:8px;padding:10px 15px;border-radius:9px;justify-content:center}
+.action:hover{background:var(--wash)}
+.primary{background:var(--ink);color:white}
+.primary:hover{background:#253e5a}
+.navbtns{gap:10px}
+.hero{position:relative;display:flex;align-items:center;min-height:152px;overflow:hidden}
+.eyebrow{display:flex;align-items:center;gap:9px;text-transform:uppercase;letter-spacing:1.6px;font-size:11.5px;font-weight:750;color:#2853b1}
+.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--blue)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,3.6vw,46px);letter-spacing:-2.1px;line-height:1.18;margin:6px 0}
+h2{font-size:20px;letter-spacing:-.55px;line-height:1.3}h3{font-size:16px;letter-spacing:-.2px}
+p,.muted{color:var(--muted)}
+.hero p{font-size:15px}
+.city{position:absolute;right:0;bottom:9px;width:min(39%,430px);height:auto}
+.controls{gap:12px;flex-wrap:wrap;margin:2px 0 18px}
+.controls .row{gap:12px}
+.switch{padding:4px;background:#e5ebf2;border-radius:10px;gap:2px}
+.switch button{color:#516175;padding:7px 14px;border-radius:7px;line-height:20px;font-size:13px;white-space:nowrap}
+.switch button:hover{color:var(--ink)}
+.switch button[aria-pressed=true]{color:var(--ink);background:#fff;box-shadow:0 1px 4px #2738581f}
+select{padding:0 35px 0 13px;height:42px;border-radius:9px;border:1px solid #d4dce6;appearance:none;background:white url("data:image/svg+xml,%3Csvg width='14' height='8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m1 1 6 6 6-6' stroke='%23405269' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") right 12px center no-repeat;font-size:13px}
+select:hover{border-color:#8d9ab1}
+label{font-size:13px;color:var(--muted);font-weight:500}
+.panel{background:#fff;border-radius:16px;border:1px solid var(--line);box-shadow:0 2px 3px #213c6404;padding:24px;min-width:0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:23px 0}
+.metric{padding:0 25px;border-right:1px solid var(--line)}
+.metric:last-child{border:none}
+.metric span{font-size:14px;color:var(--muted);font-weight:550}
+.metric b{display:block;margin:3px 0 4px;font-size:clamp(26px,2.5vw,35px);line-height:1.25;letter-spacing:-1.3px;font-weight:680}
+.metric p,.sub{font-size:13px}
+.up{color:var(--orange)}.down{color:var(--green)}
+.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(318px,1fr);gap:18px;margin:18px 0}
+.small{padding:3px;background:var(--wash);border:1px solid var(--line)}
+.small button{padding:5px 12px}
+.small button[aria-pressed=true]{color:var(--blue)}
+.legend{gap:19px;margin:18px 0 2px;font-size:13px}
+.legend span{gap:7px}
+.legend i{width:22px;border-top:3px solid var(--blue)}
+.legend .dashed{border-top:3px dashed var(--orange)}
+#plot{position:relative;height:255px;touch-action:pan-y}
+#plot svg{display:block;overflow:visible}
+.tip{position:absolute;border-radius:9px;color:white;background:#15273af5;padding:11px 14px;line-height:1.65;font-size:12px;box-shadow:0 5px 14px #11284425;z-index:3;pointer-events:none;min-width:147px}
+.tip b{font-size:13px}
+.tip div{display:flex;gap:14px;justify-content:space-between}
+.tip[hidden]{display:none}
+.sub{margin-top:4px}
+#bars{margin:22px 0}
+.barline{gap:8px;font-size:13.5px;font-weight:550;margin-bottom:6px}
+.barline strong{font-size:15px}
+.track{height:9px;border-radius:5px;background:#f1f4f8;margin-bottom:16px}
+.track div{background:#a7b6cf;border-radius:5px;height:100%}
+.track .ml{background:var(--blue)}
+.note{padding:15px 16px;background:var(--soft);border-radius:10px;font-size:13px}
+.note p{margin:4px 0;color:#334866}
+.note button{font-size:13px;color:#1849be;margin-top:5px}
+.note button:hover{text-decoration:underline}
+.ramp{gap:3px;color:var(--muted);font-size:12px}
+.ramp i{width:16px;height:15px;border-radius:3px}
+.ramp span{margin:0 4px}
+#heatWrap{position:relative;overflow-x:auto;padding:18px 2px 3px}
+#heat{display:grid;grid-template-columns:41px repeat(24,1fr);gap:4px;align-items:center;min-width:610px}
+#heat>span{font-size:12px;color:var(--muted);text-align:center}
+#heat .day{text-align:left;font-weight:550}
+.slot{height:27px;border-radius:4px;background:#edf0f4}
+.slot:hover,.slot:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+#heatDetail{margin-top:12px;min-height:20px;font-size:13px;color:var(--muted)}
+#heatDetail strong{color:var(--ink)}
+.tableWrap{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:14px;white-space:nowrap}
+th,td{padding:12px;text-align:right;border-bottom:1px solid #e9edf3}
+th{font-size:12px;color:var(--muted);background:var(--wash);font-weight:600}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+tr:last-child td{border:0}
+.footer{font-size:12px;color:var(--muted);padding:24px 0 40px;gap:12px;flex-wrap:wrap}
+a{color:#1d50bf;text-underline-offset:3px}
+dialog{max-width:min(580px,92vw);max-height:88vh;color:var(--ink);padding:27px;border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 80px #101f3938}
+dialog::backdrop{background:#0e213c70}
+dialog h3{margin:20px 0 5px}
+dialog p{font-size:14px}
+#close{font-size:24px;width:36px;border-radius:50%;background:var(--wash)}
+.jump{font-size:14px;font-weight:600;text-decoration:none;color:var(--ink)}
+.study{margin-bottom:18px;scroll-margin-top:14px}
+.study .switch{min-width:216px;justify-content:space-around}
+.study .switch button{flex:1}
+.study .legend{margin:18px 0 14px;flex-wrap:wrap;gap:9px 18px}
+.study .legend i{border:none;width:10px;height:10px;background:var(--blue);border-radius:3px}
+.study .legend .rolling{background:#e97940}
+.study .legend .muted{margin-left:auto;font-size:12px}
+#comparisons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:18px}
+.segment{border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.segment .sample{font-size:12px;padding:3px 9px;border-radius:6px;background:var(--wash);color:var(--muted)}
+.segment .lead{font-size:14px;margin-top:6px}
+.segment .lead strong{color:var(--ink);font-weight:650}
+.months{margin:17px 0 12px;display:grid;gap:11px}
+.month{display:grid;grid-template-columns:52px minmax(40px,1fr) 47px;align-items:center;gap:2px 11px;font-size:12px}
+.month .key{grid-row:span 2;line-height:1.25;font-size:13px;font-weight:600}
+.key small{display:block;color:var(--muted);font-weight:400;font-size:11px}
+.mini{height:7px;background:var(--wash);border-radius:4px;overflow:hidden}
+.mini div{background:var(--blue);height:100%;border-radius:4px}
+.mini.comp div{background:#e97940}
+.month .value{line-height:1.13;text-align:right;color:var(--muted)}
+.month .winner{font-weight:700;color:var(--ink)}
+.segment .bias{font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+#studyFoot{font-size:13px;margin-top:15px}
+.study #studyFoot b{color:var(--ink)}
+@media(max-width:760px){
+  .jump{display:none}.study .legend .muted{margin-left:0;width:100%}
+  #comparisons{gap:11px}.segment{padding:13px}.segment h3{font-size:14px}
+  .segment .sample{font-size:11px;padding:3px 5px}.segment .lead{font-size:13px}
+  .month{grid-template-columns:42px minmax(30px,1fr) 37px;gap:2px 6px}
+}
+@media(max-width:980px){
+  .grid{grid-template-columns:1fr}.city{width:32%}.metric{padding:0 16px}.panel:not(.metrics){padding:20px}
+  .controls .row{gap:8px}.switch button{padding:7px 10px}.metric p{font-size:12px}
+  #comparison{display:grid;grid-template-columns:1fr 1fr;gap:10px 30px}#comparison>div:first-child{grid-column:1/-1}#bars{margin:8px 0 0}.note{align-self:center}
+}
+@media(max-width:760px){
+  .wrap{width:93%}.brand span,.city,.navbtns .icon{display:none}nav{height:62px}.brand{font-size:19px;gap:4px}.brand svg{width:35px}
+  .navbtns{gap:2px}.action{padding:9px;font-size:12px}.hero{min-height:135px}.hero p{font-size:13px}.eyebrow{font-size:10px}h1{letter-spacing:-1.4px}
+  .controls,.controls>.row:first-child{align-items:stretch;flex-direction:column}.switch button{flex:1;font-size:12px;padding:6px 8px}
+  .controls{gap:9px}.controls .row{gap:9px}.controls>.row:first-child{display:contents}.controls .switch{order:-2}
+  .controls{display:grid;grid-template-columns:1fr 1.2fr}.controls .switch{grid-column:1/-1}
+  .controls select{width:100%;min-width:0;font-size:12px;padding:0 23px 0 9px;background-position:right 7px center}
+  .controls label{display:none}.controls>.row{min-width:0}.metrics{grid-template-columns:1fr 1fr;row-gap:19px;padding:17px 0}
+  .metric:nth-child(2){border:0}.metric{padding:0 13px}.metric span{font-size:12px}.metric b{font-size:25px}.metric p{font-size:11px}
+  .panel:not(.metrics){padding:16px}h2{font-size:18px}.grid{gap:13px;margin:13px 0}
+  .row.head{align-items:flex-start;flex-direction:column;gap:13px}.head .switch{width:100%}.small button{padding:4px}
+  #comparison{display:block}#bars{margin:16px 0}#plot{height:226px}.legend{margin-top:12px;font-size:12px}
+  #heat{gap:2px;grid-template-columns:31px repeat(24,minmax(0,1fr));min-width:0}
+  #heat>span{font-size:10px}#heat .tick{justify-self:center;white-space:nowrap}
+  #heat .tick:nth-child(2){justify-self:start}.slot{height:24px;border-radius:2px}
+  .sub{font-size:12px}
+  table,tbody{display:block}thead{display:none}
+  tbody tr{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:4px;align-items:center;border-top:1px solid var(--line);padding:11px 0}
+  td{border:0;padding:0;text-align:left;font-size:13px}
+  td:first-child{font-weight:650}td:nth-child(2){grid-column:2/4;text-align:right;color:var(--muted);font-size:12px}
+  td:nth-child(n+3):before{display:block;font-size:11px;color:var(--muted)}
+  td:nth-child(3):before{content:"Actual"}td:nth-child(4):before{content:"Forecast"}td:nth-child(5):before{content:"Difference"}
+  td:nth-child(5){text-align:right}
+}
+@media(max-width:380px){.brand{font-size:17px}.action{padding:7px;font-size:11px}.brand svg{width:29px}.metric{padding:0 9px}.switch button{padding:6px 3px}}
+</style>
+</head>
+<body>
+<header><nav class="wrap">
+<div class="brand">
+<svg width="44" height="38" viewBox="0 0 50 40" fill="none" stroke="#245aea" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.1" aria-hidden="true">
+<circle cx="11" cy="27" r="8"/><circle cx="39" cy="27" r="8"/>
+<path d="M11 27 19 13H34L25 27H11M25 27 17 8M13 8h8M39 27 32 5h7"/><path d="M4 11h6M1 16h5" stroke-width="2.2"/>
+</svg>Rush Hour<span>Capital Bikeshare</span></div>
+<div class="navbtns">
+<a class="action jump" href="#commute">Rush hours ↓</a>
+<button class="action" id="method"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg>Methodology</button>
+<button class="action primary" id="download"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>Export CSV</button>
+</div></nav></header>
+<main class="wrap">
+<div class="hero">
+<div><div class="eyebrow">Washington, DC &nbsp; / &nbsp; July–December 2012</div>
+<h1>Bike demand forecast</h1>
+<p>How well can we predict tomorrow’s hourly rentals across the network?</p></div>
+<svg class="city" viewBox="0 0 450 150" fill="none" aria-hidden="true">
+<defs>
+<g id="tree"><path d="M0 122v-13" stroke="#607fae" stroke-width="1.7"/><ellipse cy="100" rx="8" ry="13" fill="#b1c8ef"/><path d="M0 111v-10m0 6 4-5" stroke="#799bd1" stroke-width="1.4"/></g>
+<g id="bike" stroke="#2156cf" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5"><circle cx="0" cy="0" r="11"/><circle cx="38" cy="0" r="11"/><path d="m0 0 10-17h22L19 0H0m19 0L8-23H4m0 0h10M38 0l-8-26h7"/></g>
+</defs>
+<circle cx="326" cy="62" r="44" fill="#ffdaa4"/>
+<path d="M15 116Q60 96 115 109T229 94T364 91T446 99V122H15" fill="#e0e9fa"/>
+<g stroke="#99b4e0" stroke-linejoin="round" fill="#edf3ff" stroke-width="1.6">
+<path d="M63 121v-21h35V89h30v32m38-1V91h24V79h21v42m126 0V90h18V79h23v42m22 0V95h28v26"/>
+<path d="M130 121 134 30l5-11 5 11 4 91Z" fill="#d6e4fb"/>
+<path d="M139 19v102m-5-91h10"/>
+<path d="M204 120V86h18V75h27v-8h42v8h27v11h18v34Z"/>
+<path d="M249 67q2-22 21-24 19 2 21 24m-34 0q1-17 13-24 12 7 13 24M270 43v24m-4-23v-7h8v7m-4-7v-8"/>
+<path d="M243 77h54l-27-9Z" fill="#bed2f7"/>
+<path d="M240 82h60m-61 31h62m-65 5h68M247 84v26m9-26v26m10-26v26m9-26v26m9-26v26m9-26v26" stroke-width="3.4"/>
+<path d="M213 91v20m10-20v20m9-20v20m78-20v20m9-20v20m9-20v20"/>
+</g>
+<g stroke="#b4c8e6" stroke-width="1.5" stroke-linecap="round"><path d="M34 74h41m-28-6h42m93-24h28m-16-5h26m165 19h30M53 125h378m-370 7h95m162 0h70m-195 6h103"/><path d="M165 64q4-4 8 0 4-4 8 0m186-35q4-4 8 0 4-4 8 0"/></g>
+<use href="#tree" x="49"/><use href="#tree" x="108"/><use href="#tree" x="195"/><use href="#tree" x="342"/><use href="#tree" x="401"/>
+<use href="#bike" x="78" y="113"/><use href="#bike" x="350" y="113"/>
+</svg></div>
+<section class="controls" aria-label="Filters">
+<div class="row">
+<div class="switch" id="days" role="group" aria-label="Day type">
+<button data-value="all" aria-pressed="true">All days</button>
+<button data-value="1" aria-pressed="false">Workdays</button>
+<button data-value="0" aria-pressed="false">Weekends &amp; holidays</button>
+</div>
+<select id="period" aria-label="Evaluation month">
+<option value="all">All 6 months</option><option value="07">July 2012</option><option value="08">August 2012</option><option value="09">September 2012</option><option value="10">October 2012</option><option value="11">November 2012</option><option value="12">December 2012</option>
+</select>
+</div>
+<div class="row"><label for="reference">Compare with</label><select id="reference">
+<option value="5">Same hour last week</option><option value="6">28-day average</option></select></div>
+</section>
+<section class="metrics panel" aria-label="Filtered results" aria-live="polite">
+<div class="metric"><span>Total rentals</span><b id="rides"></b><p id="count"></p></div>
+<div class="metric"><span>Busiest hour</span><b id="peak"></b><p id="peakCount"></p></div>
+<div class="metric"><span>Forecast error (MAE)</span><b id="mae"></b><p>Rentals per hour</p></div>
+<div class="metric"><span>Change in error</span><b id="gain"></b><p id="vs"></p></div>
+</section>
+<div class="grid">
+<section class="panel">
+<div class="row head"><div><h2>Hourly profile</h2><p class="sub" id="plotDesc"></p></div>
+<div class="switch small" id="view" role="group" aria-label="Chart measure">
+<button data-value="demand" aria-pressed="true">Demand</button><button data-value="error" aria-pressed="false">Error</button></div></div>
+<div class="legend"><span><i></i><span id="lineA"></span></span><span><i class="dashed"></i><span id="lineB"></span></span></div>
+<div id="plot" tabindex="0" role="group" aria-label="Hourly profile. Use left and right arrows to explore each hour.">
+<svg id="line" width="100%" height="100%" aria-hidden="true"></svg><div class="tip" id="tip" role="status" hidden></div></div>
+</section>
+<section class="panel" id="comparison">
+<div><h2>Model comparison</h2><p class="sub">Mean absolute error · lower is better</p></div>
+<div id="bars"></div>
+<div class="note"><h3 id="noteTitle"></h3><p id="noteText"></p><button id="inspect"></button></div>
+</section>
+</div>
+<section class="panel study" id="commute" aria-labelledby="studyTitle">
+<div class="row head"><div><h2 id="studyTitle">Rush hours by day type</h2>
+<p class="sub">Model vs. the 28-day average · mean absolute error in rentals · lower is better</p></div>
+<div class="switch small" id="rush" role="group" aria-label="Rush hour">
+<button data-value="8" aria-pressed="false">8 AM</button><button data-value="17" aria-pressed="true">5 PM</button><button data-value="18" aria-pressed="false">6 PM</button>
+</div></div>
+<div class="legend"><span><i></i>Boosted trees</span><span><i class="rolling"></i>28-day average</span>
+<span class="muted" id="scope"></span></div>
+<div id="comparisons" aria-live="polite"></div>
+<p id="studyFoot"></p>
+</section>
+<section class="panel">
+<div class="row head"><div><h2>Weekly pattern</h2><p class="sub">Average rentals by weekday and hour</p></div>
+<div class="ramp" id="ramp" aria-label="Color scale"></div></div>
+<div id="heatWrap"><div id="heat" role="group" aria-label="Weekly demand. Use the arrow keys to explore cells."></div></div>
+<p id="heatDetail" aria-live="polite"></p>
+</section>
+<section class="panel" style="margin-top:18px">
+<h2>Five largest forecast misses</h2>
+<p class="sub">Observed weather is shown for context. It was unavailable to the model.</p>
+<div class="tableWrap"><table><thead><tr><th>Local time</th><th>Observed conditions</th><th>Actual</th><th>Forecast</th><th>Forecast − actual</th></tr></thead><tbody id="misses"></tbody></table></div>
+</section>
+<div class="footer"><span>Source &nbsp; H. Fanaee-T (2013) · <a href="https://doi.org/10.24432/C5W894">UCI Bike Sharing</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span><span>Historical evaluation · All hours in Washington local time</span></div>
+</main>
+<dialog id="about" aria-labelledby="aboutTitle">
+<div class="row"><h2 id="aboutTitle">How the forecast works</h2><button id="close" aria-label="Close">×</button></div>
+<h3>One day at a time</h3>
+<p>At the start of each day, the model uses the calendar and rental counts through yesterday to estimate demand for each hour. The test simulates a new forecast every day from July through December 2012. It scores only hours with observed counts.</p>
+<h3>Training and selection</h3>
+<p id="modelText"></p>
+<h3>Two ways to set a benchmark</h3>
+<p id="baseText"></p>
+<h3>Reading the results</h3>
+<p>Mean absolute error (MAE) averages the size of each hourly miss, regardless of direction. Change in error divides the difference between model and benchmark MAE by benchmark MAE. A downward arrow means the model made smaller errors. The demand chart averages counts, so errors can cancel. Switch to Error to see their average size.</p>
+<h3>Rush hour comparison</h3>
+<p>This exploratory analysis compares the model with the 28-day average at 8 AM, 5 PM and 6 PM. It follows the month and day filters and always uses the same 28-day benchmark. Each summary gives equal weight to each observed day. Bias is the average forecast minus actual rentals. A positive bias means overprediction.</p>
+<h3>Limits</h3>
+<p id="limits"></p>
+</dialog>
+<script>
+const {report,points,commute}=/*BUILD_DATA*/;
+// Each row contains day, hour, workday, actual, model, last week, 28-day mean,
+// observed weather code and an indicator for the weekly fallback.
+const $=id=>document.getElementById(id);
+const labels={4:'Boosted trees',5:'Same hour last week',6:'28-day average'};
+const weather=['','Clear or partly cloudy','Mist or cloud','Light rain or snow','Heavy precipitation'];
+const weekdays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const fmt=(v,n=0)=>v.toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n});
+const time=h=>(h%12||12)+(h<12?' AM':' PM');
+const avg=(rows,fn)=>rows.reduce((s,r)=>s+fn(r),0)/rows.length;
+const mae=(rows,idx)=>avg(rows,r=>Math.abs(r[idx]-r[3]));
+const group=(rows,fn,n)=>{
+  const bins=Array.from({length:n},()=>[]);
+  rows.forEach(r=>bins[fn(r)].push(r));
+  return bins;
+};
+const maxAt=arr=>arr.indexOf(Math.max(...arr));
+const state={days:'all',view:'demand',rush:'17'};
+let current=[],hours=[],peak=17,focusHour=17,chart=null;
+function setSwitch(id,val){
+  state[id]=val;
+  for(const b of $(id).querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.value===val));
+}
+for(const id of ['days','view','rush']){
+  $(id).addEventListener('click',e=>{
+    if(!e.target.dataset.value)return;
+    setSwitch(id,e.target.dataset.value);
+    if(id==='rush')drawCommute();
+    else if(id==='days')render();
+    else drawChart();
+  });
+}
+$('period').onchange=$('reference').onchange=render;
+function render(){
+  const month=$('period').value, ref=Number($('reference').value);
+  current=points.filter(r=>(month==='all'||r[0].slice(5,7)===month)&&
+                             (state.days==='all'||r[2]===Number(state.days)));
+  hours=group(current,r=>r[1],24).map(rows=>({
+    observed:avg(rows,r=>r[3]),prediction:avg(rows,r=>r[4]),
+    error:mae(rows,4),benchmark:mae(rows,ref),rolling:mae(rows,6),count:rows.length
+  }));
+  peak=maxAt(hours.map(h=>h.observed));
+  const errors=[4,5,6].map(k=>({key:k,value:mae(current,k)}));
+  const score=errors[0].value;
+  const change=100*(score/mae(current,ref)-1);
+  $('rides').textContent=fmt(current.reduce((s,r)=>s+r[3],0));
+  $('count').textContent=fmt(current.length)+' observed hours';
+  $('peak').textContent=time(peak);
+  $('peakCount').textContent=fmt(hours[peak].observed,1)+' rentals on average';
+  $('mae').textContent=fmt(score,1);
+  $('gain').textContent=(change>0?'↑ ':'↓ ')+fmt(Math.abs(change),1)+'%';
+  $('gain').className=change>0?'up':'down';
+  $('vs').textContent=ref===5?'vs. the same hour last week':'vs. the 28-day average';
+  errors.sort((a,b)=>a.value-b.value);
+  const top=errors[2].value;
+  $('bars').innerHTML=errors.map(m=>
+    '<div class="barline"><span>'+labels[m.key]+'</span><strong>'+fmt(m.value,2)+'</strong></div>'+
+    '<div class="track"><div class="'+(m.key===4?'ml':'')+'" style="width:'+100*m.value/top+'%"></div></div>'
+  ).join('');
+  // Investigate a busy hour, even if the model wins on average.
+  const h=hours[peak], beats=h.error<h.rolling;
+  $('noteTitle').textContent='At the '+time(peak)+' peak';
+  $('noteText').textContent='The model misses by '+fmt(h.error,1)+' rentals on average. The 28-day average '+
+    (beats?'does worse at ':h.error===h.rolling?'ties at ':'does better at ')+fmt(h.rolling,1)+'.';
+  $('inspect').textContent='Compare errors at '+time(peak)+' →';
+  drawChart();
+  drawCommute();
+  drawHeat();
+  const biggest=current.slice().sort((a,b)=>Math.abs(b[4]-b[3])-Math.abs(a[4]-a[3])).slice(0,5);
+  $('misses').innerHTML=biggest.map(r=>{
+    const date=new Date(r[0]+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
+    const delta=r[4]-r[3];
+    return '<tr><td>'+date+' · '+time(r[1])+'</td><td>'+weather[r[7]]+'</td><td>'+fmt(r[3])+
+      '</td><td>'+fmt(r[4],1)+'</td><td>'+(delta>0?'+':'')+fmt(delta,1)+'</td></tr>';
+  }).join('');
+}
+function drawCommute(){
+  const hour=Number(state.rush), month=$('period').value;
+  const selected=month==='all'?'All':'2012-'+month;
+  const rows=commute.filter(r=>r.hour===hour&&(state.days==='all'||r.workday===Number(state.days)));
+  const total=rows.filter(r=>r.period===selected);
+  const monthly=rows.filter(r=>r.period!=='All'&&(month==='all'||r.period===selected));
+  const max=Math.ceil(Math.max(...monthly.map(r=>Math.max(r.model_mae,r.rolling_mae)))/10)*10;
+  const monthName=p=>['Jul','Aug','Sep','Oct','Nov','Dec'][Number(p.slice(5))-7];
+  $('scope').textContent=time(hour)+' · '+(month==='all'?'Jul–Dec 2012':monthName(selected)+' 2012')+' · shared scale 0–'+max;
+  $('comparisons').innerHTML=total.map(s=>{
+    const data=monthly.filter(r=>r.workday===s.workday);
+    const name=s.workday?'Workdays':'Weekends & holidays';
+    const better=s.model_advantage>0?'Boosted trees':'The 28-day average';
+    const wins=data.filter(r=>r.model_advantage>0).length;
+    const lead=s.model_advantage===0?'The methods tie.':
+       '<strong>'+better+'</strong> reduced average error by <strong>'+fmt(Math.abs(s.model_advantage),1)+'</strong> rentals.';
+    const chart=data.map(r=>{
+      const bar=(v,model,win)=>'<div class="mini '+(model?'':'comp')+'" aria-hidden="true"><div style="width:'+100*v/max+'%"></div></div>'+
+        '<span aria-label="'+(model?'Model':'28-day average')+' MAE '+fmt(v,1)+'" class="value '+(win?'winner':'')+'">'+fmt(v,1)+'</span>';
+      return '<div class="month"><div class="key">'+monthName(r.period)+'<small>'+r.observations+' days</small></div>'+
+        bar(r.model_mae,true,r.model_advantage>0)+bar(r.rolling_mae,false,r.model_advantage<0)+'</div>';
+    }).join('');
+    const bias='The model '+(s.model_bias<0?'underpredicted':'overpredicted')+' by '+fmt(Math.abs(s.model_bias),1)+' rentals on average.';
+    const frequency=month==='all'?'It had lower error in '+wins+' of '+data.length+' months.':'It underpredicted on '+s.underpredictions+' of '+s.observations+' days.';
+    return '<article class="segment"><div class="row"><h3>'+name+'</h3><span class="sample">'+s.observations+' days</span></div>'+
+      '<p class="lead">'+lead+'</p><p class="sub">Model MAE <b>'+fmt(s.model_mae,1)+'</b> &nbsp;·&nbsp; 28-day MAE <b>'+fmt(s.rolling_mae,1)+'</b></p>'+
+      '<div class="months">'+chart+'</div><p class="bias">'+bias+' '+frequency+'</p></article>';
+  }).join('');
+  $('studyFoot').innerHTML='<b>How to read this</b> &nbsp; Each pair covers the same dates. Bold numbers mark the smaller error. The summary counts each observed day equally. Small groups can change sharply with a single unusual day.';
+}
+function drawChart(){
+  const demand=state.view==='demand', ref=Number($('reference').value);
+  const a=hours.map(h=>demand?h.observed:h.error);
+  const b=hours.map(h=>demand?h.prediction:h.benchmark);
+  const titleA=demand?'Actual rentals':'Boosted trees';
+  const titleB=demand?'Model forecast':labels[ref];
+  $('plotDesc').textContent=demand?'Average rentals by hour · local time':'Mean absolute error by hour · local time';
+  $('lineA').textContent=titleA;
+  $('lineB').textContent=titleB;
+  const w=$('plot').clientWidth,h=$('plot').clientHeight;
+  const left=38,right=w-19,top=20,bottom=h-29;
+  const max=Math.max(...a,...b);
+  const step=[5,10,20,25,40,50,75,100,125,150,200,250,300].find(n=>n>=max/5)||Math.ceil(max/5);
+  const cap=step*Math.ceil(max/step);
+  const x=i=>left+(right-left)*i/23, y=v=>bottom-(bottom-top)*v/cap;
+  const path=arr=>arr.map((v,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(v).toFixed(2)).join(' ');
+  let svg='<defs><linearGradient id="softBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#467aff" stop-opacity=".19"/><stop offset="100%" stop-color="#467aff" stop-opacity=".015"/></linearGradient></defs>';
+  for(let i=0;i<=cap;i+=step){
+    svg+='<path d="M'+left+' '+y(i)+'H'+right+'" stroke="#e4e9f1" '+(i?'stroke-dasharray="4 4"':'')+'/>'+
+      '<text x="'+(left-9)+'" y="'+(y(i)+4)+'" text-anchor="end" fill="#637389" font-size="11">'+i+'</text>';
+  }
+  for(let i=0;i<24;i+=w<510?6:3){
+    svg+='<text x="'+x(i)+'" y="'+(bottom+21)+'" text-anchor="middle" fill="#586b82" font-size="11">'+time(i)+'</text>';
+  }
+  svg+='<path d="'+path(a)+' L'+right+' '+bottom+' H'+left+' Z" fill="url(#softBlue)"/>';
+  svg+='<path d="'+path(a)+'" stroke="#245aea" stroke-width="3" fill="none" stroke-linejoin="round"/>';
+  svg+='<path d="'+path(b)+'" stroke="#de5a26" stroke-width="2.6" fill="none" stroke-dasharray="6 5" stroke-linecap="round" stroke-linejoin="round"/>';
+  svg+='<g id="marks"></g>';
+  $('line').innerHTML=svg;
+  chart={x,y,left,right,top,bottom,a,b,titleA,titleB,w};
+  mark(peak,false);
+}
+function mark(idx,show){
+  focusHour=idx;
+  const {x,y,a,b,top,bottom,titleA,titleB,w}=chart;
+  const px=x(idx);
+  $('marks').innerHTML='<path d="M'+px+' '+top+'V'+bottom+'" stroke="#8596b2" stroke-dasharray="4 4"/>'+
+     [a,b].map((values,k)=>'<circle cx="'+px+'" cy="'+y(values[idx])+'" r="4.5" stroke="#fff" stroke-width="2" fill="'+(k?'#de5a26':'#245aea')+'"/>').join('');
+  const tip=$('tip');
+  tip.hidden=!show;
+  if(!show)return;
+  tip.innerHTML='<b>'+time(idx)+' · '+hours[idx].count+' days</b><div>'+titleA+'<strong>'+fmt(a[idx],1)+'</strong></div>'+
+     '<div>'+titleB+'<strong>'+fmt(b[idx],1)+'</strong></div>';
+  tip.style.top='16px';
+  tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,px+tip.offsetWidth+12<w?px+12:px-tip.offsetWidth-12))+'px';
+}
+function probe(e){
+  const px=e.clientX-$('plot').getBoundingClientRect().left;
+  mark(Math.max(0,Math.min(23,Math.round(23*(px-chart.left)/(chart.right-chart.left)))),true);
+}
+$('plot').onpointermove=probe;
+$('plot').onpointerdown=probe;
+$('plot').onpointerleave=e=>{if(e.pointerType==='mouse')mark(peak,false);};
+$('plot').onfocus=()=>mark(focusHour,true);
+$('plot').onblur=()=>mark(peak,false);
+$('plot').onkeydown=e=>{
+  if(e.key==='Escape')return mark(peak,false);
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  e.preventDefault();
+  mark((focusHour+(e.key==='ArrowLeft'?23:1))%24,true);
+};
+$('inspect').onclick=()=>{
+  $('reference').value='6';
+  setSwitch('view','error');
+  render();
+  $('plot').focus();
+  mark(peak,true);
+};
+const blues=['#edf2fc','#dce7fc','#bed3fe','#94b8fc','#699afa','#3975ef','#2155d8','#123992'];
+function drawHeat(){
+  const bins=group(current,r=>((new Date(r[0]+'T12:00:00Z').getUTCDay()+6)%7)*24+r[1],168);
+  const means=bins.map(rows=>rows.length?avg(rows,r=>r[3]):-1);
+  const highest=Math.max(...means);
+  $('ramp').innerHTML='<span>0</span>'+blues.map(c=>'<i style="background:'+c+'"></i>').join('')+'<span>'+fmt(highest)+'</span>';
+  let grid='<span></span>';
+  for(let h=0;h<24;h++)grid+='<span class="tick">'+(h%3===0?time(h).replace(' ',''):'')+'</span>';
+  const best=maxAt(means);
+  const desc=i=>weekdays[Math.floor(i/24)]+' at '+time(i%24);
+  const detail=i=>{
+    const n=bins[i].length;
+    $('heatDetail').innerHTML='<strong>'+desc(i)+'</strong> &nbsp;·&nbsp; '+fmt(means[i],1)+' rentals on average across '+n+' observed '+(n===1?'day':'days')+'.';
+  };
+  for(let d=0;d<7;d++){
+    if(means.slice(d*24,(d+1)*24).every(v=>v<0))continue;
+    grid+='<span class="day">'+weekdays[d]+'</span>';
+    for(let h=0;h<24;h++){
+      const i=d*24+h,v=means[i];
+      if(v<0){grid+='<span title="No observation">–</span>';continue;}
+      const color=blues[Math.min(7,Math.floor(8*v/highest))];
+      grid+='<button class="slot" data-i="'+i+'" aria-label="'+desc(i)+', '+fmt(v,1)+' rentals" tabindex="'+(i===best?0:-1)+'" style="background:'+color+'"></button>';
+    }
+  }
+  $('heat').innerHTML=grid;
+  detail(best);
+  const cells=Array.from($('heat').querySelectorAll('button'));
+  for(const c of cells){
+    const i=Number(c.dataset.i);
+    c.onpointerenter=c.onfocus=c.onclick=()=>detail(i);
+    c.onkeydown=e=>{
+      const step={ArrowRight:1,ArrowLeft:-1,ArrowUp:-24,ArrowDown:24}[e.key];
+      if(!step)return;
+      e.preventDefault();
+      let j=i+step;
+      while(j>=0&&j<168&&means[j]<0)j+=step;
+      const next=cells.find(t=>Number(t.dataset.i)===j);
+      if(next){c.tabIndex=-1;next.tabIndex=0;next.focus();}
+    };
+  }
+}
+$('modelText').textContent='We compared two gradient-boosted tree models on April–June 2012, after training on earlier records. The winner predicted '+(report.selected==='direct'?'counts directly':'demand relative to its recent level')+'. We refitted it through June and froze its parameters. Its historical inputs update daily.';
+$('baseText').textContent='Last week uses the same local hour seven calendar days earlier. If missing, it falls back to the 28-day average ('+report.weekly_fallbacks+' test hours). The average uses only the same hour and day type, separating workdays from weekends and holidays.';
+$('limits').textContent='The source omits '+report.source.missing+' calendar hours across 2011–2012. None were filled with zeros. Observed rentals describe network activity. They cannot reveal unmet demand, station inventory or the number of bikes to move. The CSV contains only the selected test observations.';
+$('method').onclick=()=>$('about').showModal();
+$('close').onclick=()=>$('about').close();
+$('download').onclick=()=>{
+  const csv=['day,hour,workday,actual,forecast,weekly,typical,weather,used_fallback',...current.map(r=>r.join(','))].join('\r\n');
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  link.download='rush-hour-'+$('period').value+'-'+state.days+'.csv';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+render();
+new ResizeObserver(drawChart).observe($('plot'));
+</script>
+</body>
+</html>
